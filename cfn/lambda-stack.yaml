@@ -19,6 +19,12 @@ Parameters:
   LayerS3Key:
     Type: String
     Description: S3 key of the requests layer package.
+  LambdaCodeS3Bucket:
+    Type: String
+    Description: S3 bucket that stores the Lambda function deployment package.
+  LambdaCodeS3Key:
+    Type: String
+    Description: S3 key of the Lambda function deployment package.
 
 Resources:
   RequestsLayerVersion:

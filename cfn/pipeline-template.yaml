@@ -2,9 +2,6 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: CloudFormation template that creates a CodePipeline CI/CD pipeline for Lambda deployment.
 
 Parameters:
-  GitHubConnectionArn:
-    Type: String
-    Description: CodeStar Connections ARN for GitHub source.
   GitHubRepositoryOwner:
     Type: String
     Description: GitHub repository owner or organization.
@@ -15,6 +12,10 @@ Parameters:
     Type: String
     Default: main
     Description: GitHub branch to use as source.
+  GitHubTokenSecretName:
+    Type: String
+    Default: github-token
+    Description: Name of the AWS Secrets Manager secret containing the GitHub Personal Access Token.
   LambdaExecutionRoleArn:
     Type: String
     Description: ARN of the existing IAM role for the Lambda function.
@@ -78,6 +79,14 @@ Resources:
                 Resource:
                   - !GetAtt CodeBuildServiceRole.Arn
                   - !GetAtt PipelineServiceRole.Arn
+        - PolicyName: CodePipelineSecretsAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:${GitHubTokenSecretName}-*'
 
   CodeBuildProject:
     Type: AWS::CodeBuild::Project
@@ -114,14 +123,14 @@ Resources:
             - Name: GitHubSource
               ActionTypeId:
                 Category: Source
-                Owner: AWS
-                Provider: CodeStarSourceConnection
+                Owner: ThirdParty
+                Provider: GitHub
                 Version: 1
               Configuration:
-                ConnectionArn: !Ref GitHubConnectionArn
-                FullRepositoryId: !Sub '${GitHubRepositoryOwner}/${GitHubRepositoryName}'
-                BranchName: !Ref GitHubBranch
-                OutputArtifactFormat: CODE_ZIP
+                Owner: !Ref GitHubRepositoryOwner
+                Repo: !Ref GitHubRepositoryName
+                Branch: !Ref GitHubBranch
+                OAuthToken: !Sub '{{resolve:secretsmanager:${GitHubTokenSecretName}:SecretString:token}}'
               OutputArtifacts:
                 - Name: SourceOutput
               RunOrder: 1
