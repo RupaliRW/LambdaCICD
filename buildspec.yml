@@ -1,0 +1,15 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+    commands:
+      - pip install cfn-lint
+  build:
+    commands:
+      - echo "Validating CloudFormation templates"
+      - cfn-lint cfn/lambda-stack.yaml
+      - cfn-lint cfn/pipeline-template.yaml
+artifacts:
+  files:
+    - '**/*'

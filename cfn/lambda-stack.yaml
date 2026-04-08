@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Lambda stack deployed by the CI/CD pipeline.
+
+Parameters:
+  LambdaExecutionRoleArn:
+    Type: String
+    Description: ARN of the existing IAM role for the Lambda function.
+  DataBucketName:
+    Type: String
+    Default: bdtraining250226
+    Description: Existing S3 bucket used by the Lambda ingestion function.
+  LambdaFunctionName:
+    Type: String
+    Default: LambdaIngestionFunction
+    Description: Lambda function name.
+
+Resources:
+  IngestionLambdaFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Ref LambdaFunctionName
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.11
+      Role: !Ref LambdaExecutionRoleArn
+      Timeout: 30
+      Environment:
+        Variables:
+          TARGET_BUCKET: !Ref DataBucketName
+      Code:
+        ZipFile: |
+          import json
+          import urllib.request
+          import boto3
+          import os
+          from datetime import datetime
+
+          def lambda_handler(event, context):
+              url = "https://jsonplaceholder.typicode.com/users"
+              with urllib.request.urlopen(url) as response:
+                  data = json.loads(response.read().decode("utf-8"))
+
+              s3 = boto3.client("s3")
+              filename = "mypro_raw_" + datetime.now().strftime("%Y%m%dT%H%M%S") + ".json"
+              bucket = os.environ.get("TARGET_BUCKET", "bdtraining250226")
+
+              s3.put_object(
+                  Bucket=bucket,
+                  Key="bronze/toprocess/" + filename,
+                  Body=json.dumps(data).encode("utf-8"),
+              )
+
+              return {
+                  "statusCode": 200,
+                  "body": json.dumps("ingestion completed")
+              }
+
+Outputs:
+  LambdaFunctionArn:
+    Description: ARN of the deployed Lambda function.
+    Value: !GetAtt IngestionLambdaFunction.Arn

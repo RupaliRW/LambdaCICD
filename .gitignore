@@ -1,0 +1,15 @@
+# Python files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# AWS CodeBuild artifacts
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local environment
+.env
