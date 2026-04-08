@@ -5,8 +5,15 @@ phases:
       python: 3.11
     commands:
       - pip install cfn-lint
+      - pip install -r requirements-layer.txt -t layer/python
   build:
     commands:
+      - echo "Creating Lambda layer package"
+      - cd layer
+      - zip -r ../requests-layer.zip python
+      - cd ..
+      - echo "Uploading Lambda layer package to artifact bucket"
+      - aws s3 cp requests-layer.zip s3://$PIPELINE_ARTIFACT_BUCKET/lambda-layers/requests-layer.zip
       - echo "Validating CloudFormation templates"
       - cfn-lint cfn/lambda-stack.yaml
       - cfn-lint cfn/pipeline-template.yaml

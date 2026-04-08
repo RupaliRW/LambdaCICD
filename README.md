@@ -7,7 +7,8 @@ This repository contains a sample AWS Lambda ingestion function and a CloudForma
 - `lambda_function.py`: Lambda handler that fetches JSON data and writes it to S3.
 - `cfn/pipeline-template.yaml`: CloudFormation template that creates the CodePipeline, CodeBuild project, and artifact bucket.
 - `cfn/lambda-stack.yaml`: CloudFormation template deployed by the pipeline to create the Lambda function.
-- `buildspec.yml`: Buildspec used by CodeBuild to validate the CloudFormation templates.
+- `buildspec.yml`: Buildspec used by CodeBuild to build the requests Lambda layer and validate CloudFormation templates.
+- `requirements-layer.txt`: Dependencies installed into the Lambda layer.
 
 ## Setup steps
 
@@ -60,6 +61,7 @@ This repository contains a sample AWS Lambda ingestion function and a CloudForma
 
 ## Notes
 
-- `lambda_function.py` uses `urllib.request` instead of `requests` so the Lambda function can run without packaging an external dependency.
+- `lambda_function.py` uses `requests` and the pipeline packages `requests` into a Lambda layer.
+- The Lambda stack creates an AWS::Lambda::LayerVersion named `requests-layer` from the build output.
 - The Lambda stack expects the existing IAM role `ingestion2502-role-aqh1n7xn` to have the required S3 permissions.
 - If you want to change the bucket, update `DataBucketName` when deploying the pipeline stack.

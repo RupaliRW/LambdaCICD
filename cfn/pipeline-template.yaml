@@ -94,8 +94,10 @@ Resources:
         EnvironmentVariables:
           - Name: AWS_DEFAULT_REGION
             Value: !Ref AWS::Region
+          - Name: PIPELINE_ARTIFACT_BUCKET
+            Value: !Ref PipelineArtifactBucket
       ServiceRole: !GetAtt CodeBuildServiceRole.Arn
-      Description: Validates CloudFormation templates in the source repository.
+      Description: Validates CloudFormation templates and packages the requests layer.
       TimeoutInMinutes: 30
 
   LambdaCICDPipeline:
@@ -153,7 +155,7 @@ Resources:
                 TemplatePath: SourceOutput::cfn/lambda-stack.yaml
                 RoleArn: !GetAtt PipelineServiceRole.Arn
                 ParameterOverrides: !Sub |
-                  {"LambdaExecutionRoleArn":"${LambdaExecutionRoleArn}","DataBucketName":"${DataBucketName}"}
+                  {"LambdaExecutionRoleArn":"${LambdaExecutionRoleArn}","DataBucketName":"${DataBucketName}","LayerS3Bucket":"${PipelineArtifactBucket}","LayerS3Key":"lambda-layers/requests-layer.zip"}
               InputArtifacts:
                 - Name: SourceOutput
               RunOrder: 1

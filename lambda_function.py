@@ -1,5 +1,5 @@
 import json
-import urllib.request
+import requests
 import boto3
 import os
 from datetime import datetime
@@ -8,8 +8,9 @@ from datetime import datetime
 def lambda_handler(event, context):
     url = "https://jsonplaceholder.typicode.com/users"
 
-    with urllib.request.urlopen(url) as response:
-        data = json.loads(response.read().decode("utf-8"))
+    response = requests.get(url)
+    response.raise_for_status()
+    data = response.json()
 
     s3 = boto3.client("s3")
     filename = "mypro_raw_" + datetime.now().strftime("%Y%m%dT%H%M%S") + ".json"
