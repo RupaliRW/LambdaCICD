@@ -62,6 +62,8 @@ This repository contains a sample AWS Lambda ingestion function and a CloudForma
 ## Notes
 
 - `lambda_function.py` uses `requests` and the pipeline packages `requests` into a Lambda layer.
+- The Lambda stack now deploys the Lambda function code from an S3 zip package rather than duplicating the source in `cfn/lambda-stack.yaml`.
+- This is the recommended best practice: keep source in one file and package it separately for Lambda deployment.
 - The Lambda stack creates an AWS::Lambda::LayerVersion named `requests-layer` from the build output.
 - The Lambda stack expects the existing IAM role `ingestion2502-role-aqh1n7xn` to have the required S3 permissions.
 - If you want to change the bucket, update `DataBucketName` when deploying the pipeline stack.

@@ -12,8 +12,12 @@ phases:
       - cd layer
       - zip -r ../requests-layer.zip python
       - cd ..
+      - echo "Creating Lambda function deployment package"
+      - zip -j lambda_function.zip lambda_function.py
       - echo "Uploading Lambda layer package to artifact bucket"
       - aws s3 cp requests-layer.zip s3://$PIPELINE_ARTIFACT_BUCKET/lambda-layers/requests-layer.zip
+      - echo "Uploading Lambda deployment package to artifact bucket"
+      - aws s3 cp lambda_function.zip s3://$PIPELINE_ARTIFACT_BUCKET/lambda-code/lambda_function.zip
       - echo "Validating CloudFormation templates"
       - cfn-lint cfn/lambda-stack.yaml
       - cfn-lint cfn/pipeline-template.yaml

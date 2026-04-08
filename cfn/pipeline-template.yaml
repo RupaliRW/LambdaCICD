@@ -155,7 +155,7 @@ Resources:
                 TemplatePath: SourceOutput::cfn/lambda-stack.yaml
                 RoleArn: !GetAtt PipelineServiceRole.Arn
                 ParameterOverrides: !Sub |
-                  {"LambdaExecutionRoleArn":"${LambdaExecutionRoleArn}","DataBucketName":"${DataBucketName}","LayerS3Bucket":"${PipelineArtifactBucket}","LayerS3Key":"lambda-layers/requests-layer.zip"}
+                  {"LambdaExecutionRoleArn":"${LambdaExecutionRoleArn}","DataBucketName":"${DataBucketName}","LayerS3Bucket":"${PipelineArtifactBucket}","LayerS3Key":"lambda-layers/requests-layer.zip","LambdaCodeS3Bucket":"${PipelineArtifactBucket}","LambdaCodeS3Key":"lambda-code/lambda_function.zip"}
               InputArtifacts:
                 - Name: SourceOutput
               RunOrder: 1
